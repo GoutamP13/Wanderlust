@@ -4,7 +4,7 @@
   <div class="col-8 offset-3">
     <h3><%= listing.title %></h3>
   </div>
-  <div class="card col-6 offset-3">
+  <div class="card col-6 offset-3 listing-card">
     <img
       src="<%= listing.image.url %>"
       alt="Listing Image"
@@ -34,6 +34,8 @@
     <button class="btn btn-dark offset-6">Delete</button>
   </form>
 </div>
+
+
 
 <!-- review form -->
 <div class="col-8 offset-3 mb-3">
@@ -73,13 +75,23 @@
     </button>
   </form>
 
+  <!-- Displaying Reviews -->
   <hr />
-  <h3>All Reviews</h3>
-  <ul>
+  <p><b>All Reviews</b></p>
+    <div class="row">
     <% for (let review of listing.reviews) { %>
-      <li> <%= review.comment %> , Rating: <%= review.rating %> </li>
-    
-    <% } %>
-  </ul>
+      <div class="card col-5 ms-3 mb-3">
+        <h5 class="card-title"> Jane doe</h5>
+        <p class="card-text"> <%= review.comment %> </p>
+        <p class="card-text">  <%= review.rating %> stars </p>
+      
 
+      <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+        <button class="btn btn-dark btn-sm">Delete</button>
+      </form>
+      </div>
+
+    <% } %>
+    
+    </div>
 </div>
