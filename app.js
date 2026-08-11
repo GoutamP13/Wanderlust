@@ -4,10 +4,19 @@ const mongoose = require("mongoose");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
+const session = require("express-session");
+const flash = require("connect-flash");
+const passport = require("passport");
+const LocalStratergy = require("passport-local");
+
 const ExpressError = require("./utils/ExpressError");
 
-const listings = require("./routes/listings.js");
-const reviews = require("./routes/review.js");
+//Routers
+const listingRouter = require("./routes/listings.js");
+const reviewRouter = require("./routes/review.js");
+const userRouter = require("./routes/user.js");
+
+const User = require("./models/user.js");
 
 app.engine("ejs", ejsMate);
 
@@ -19,6 +28,26 @@ app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 
+const sessionOptions = {
+  secret: "mysecretstring",
+  resave: false,
+  saveUninitialized: true,
+  cookie: {
+    expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
+    httpOnly: true,
+  },
+};
+app.use(session(sessionOptions));
+app.use(flash());
+
+//authentication related middlewares
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStratergy(User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
 app.listen(8080, () => {
   console.log("Server is listening at port 8080");
 });
@@ -27,6 +56,7 @@ async function main() {
   await mongoose.connect("mongodb://127.0.0.1:27017/Wanderlust");
 }
 
+//Mongoose connection
 main()
   .then(() => {
     console.log("Connected to MongoDB");
@@ -39,11 +69,21 @@ app.get("/", (req, res) => {
   res.send("Working");
 });
 
+//middleware to set flash messages in response locals
+app.use((req, res, next) => {
+  res.locals.success = req.flash("success");
+  res.locals.error = req.flash("error");
+  next();
+});
+
 //listing
-app.use("/listings", listings);
+app.use("/listings", listingRouter);
 
 //review
-app.use("/listings/:id/reviews", reviews);
+app.use("/listings/:id/reviews", reviewRouter);
+
+//user
+app.use("/", userRouter);
 
 //middlewares
 app.all("/*splat", (req, res, next) => {

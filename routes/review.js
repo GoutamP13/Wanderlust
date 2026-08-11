@@ -1,18 +1,17 @@
 const express = require("express");
-const router = express.Router( { mergeParams : true } );
+const router = express.Router({ mergeParams: true });
 
 const wrapAsync = require("../utils/wrapAsync");
 const ExpressError = require("../utils/ExpressError");
-const {  reviewSchema } = require("../schema");
+const { reviewSchema } = require("../schema");
 
 const Listing = require("../models/listing");
 const Review = require("../models/review");
 
-
 //validating function
 function validateReview(req, res, next) {
   if (!req.body) {
-    throw new ExpressError(400, 'Request body is missing');
+    throw new ExpressError(400, "Request body is missing");
   }
   const { error } = reviewSchema.validate(req.body);
   if (error) {
@@ -25,27 +24,37 @@ function validateReview(req, res, next) {
 
 //reviews
 //post review route
-router.post("/", validateReview ,wrapAsync(async (req,res)=>{
-  let listing = await Listing.findById(req.params.id);
-  let newReview = new Review(req.body.review);
+router.post(
+  "/",
+  validateReview,
+  wrapAsync(async (req, res) => {
+    let listing = await Listing.findById(req.params.id);
+    let newReview = new Review(req.body.review);
 
-  listing.reviews.push(newReview);
+    listing.reviews.push(newReview);
 
-  await newReview.save();
-  await listing.save();
+    await newReview.save();
+    await listing.save();
 
-  res.redirect(`/listings/${listing._id}`);
-}));
+    req.flash("success", "New review Added!");
+
+    res.redirect(`/listings/${listing._id}`);
+  }),
+);
 
 //delete review route
-router.delete("/:reviewId", wrapAsync(async (req,res)=>{
-  let {id , reviewId} = req.params;
+router.delete(
+  "/:reviewId",
+  wrapAsync(async (req, res) => {
+    let { id, reviewId } = req.params;
 
-  await Listing.findByIdAndUpdate(id , {$pull : {reviews : reviewId}});
-  await Review.findByIdAndDelete(reviewId);
+    await Listing.findByIdAndUpdate(id, { $pull: { reviews: reviewId } });
+    await Review.findByIdAndDelete(reviewId);
 
-  res.redirect(`/listings/${id}`);
+    req.flash("success", "Review deleted!");
 
-}));
+    res.redirect(`/listings/${id}`);
+  }),
+);
 
 module.exports = router;
