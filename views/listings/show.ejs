@@ -12,17 +12,18 @@
     />
 
     <div class="card-body mt-2">
-      <p class="card-text">
-        <br />
-        <span class="mb-2"><%= listing.description %> </span><br />
-        &#8377; <%= listing.price.toLocaleString("en-IN") %>/night <br />
-        <%= listing.location %> <br />
-        <%= listing.country %> <br />
-      </p>
+      <p class="card-text">Owned by:<%= listing.owner.username %></p>
+      <p class="card-text"><span class="mb-2"><%= listing.description %> </span></p>
+      <p class="card-text"> &#8377; <%= listing.price.toLocaleString("en-IN") %>/night</p>
+      <p class="card-text"><%= listing.location %> </br>
+      <%= listing.country %></p>
+   
     </div>
   </div>
 </div>
 
+<!-- showing buttons only for owners -->
+ <% if ( currUser && currUser._id.equals(listing.owner._id)) { %>
 <div class="btns mb-2">
   <a
     href="/listings/<%= listing._id %>/edit"
@@ -34,11 +35,12 @@
     <button class="btn btn-dark offset-6">Delete</button>
   </form>
 </div>
-
+<% } %>
 
 
 <!-- review form -->
 <div class="col-8 offset-3 mb-3">
+  <% if(currUser) { %>
   <hr />
   <h3>Leave a Review</h3>
   <form
@@ -74,6 +76,7 @@
       Submit Review
     </button>
   </form>
+  <% } %>
 
   <!-- Displaying Reviews -->
   <hr />
@@ -81,14 +84,15 @@
     <div class="row">
     <% for (let review of listing.reviews) { %>
       <div class="card col-5 ms-3 mb-3">
-        <h5 class="card-title"> Jane doe</h5>
+        <h5 class="card-title"> @<%= review.author.username %> </h5>
         <p class="card-text"> <%= review.comment %> </p>
         <p class="card-text">  <%= review.rating %> stars </p>
       
-
-      <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
-        <button class="btn btn-dark btn-sm">Delete</button>
-      </form>
+        <% if( currUser && currUser._id.equals(review.author._id)) { %>
+        <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+          <button class="btn btn-dark btn-sm">Delete</button>
+        </form>
+        <% } %>
       </div>
 
     <% } %>

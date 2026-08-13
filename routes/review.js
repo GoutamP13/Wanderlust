@@ -8,29 +8,18 @@ const { reviewSchema } = require("../schema");
 const Listing = require("../models/listing");
 const Review = require("../models/review");
 
-//validating function
-function validateReview(req, res, next) {
-  if (!req.body) {
-    throw new ExpressError(400, "Request body is missing");
-  }
-  const { error } = reviewSchema.validate(req.body);
-  if (error) {
-    let errMsg = error.details.map((el) => el.message).join(",");
-    throw new ExpressError(400, errMsg);
-  } else {
-    next();
-  }
-}
+const { validateReview , isLoggedIn , isReviewAuthor } = require("../middlewares.js");
 
 //reviews
 //post review route
 router.post(
   "/",
+  isLoggedIn,
   validateReview,
   wrapAsync(async (req, res) => {
     let listing = await Listing.findById(req.params.id);
     let newReview = new Review(req.body.review);
-
+    newReview.author = req.user._id;
     listing.reviews.push(newReview);
 
     await newReview.save();
@@ -45,6 +34,8 @@ router.post(
 //delete review route
 router.delete(
   "/:reviewId",
+  isLoggedIn,
+  isReviewAuthor,
   wrapAsync(async (req, res) => {
     let { id, reviewId } = req.params;
 
