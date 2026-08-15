@@ -1,3 +1,7 @@
+if(process.env.NODE_ENV != "production"){
+  require('dotenv').config()
+}
+
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
@@ -86,7 +90,7 @@ app.use("/listings/:id/reviews", reviewRouter);
 //user
 app.use("/", userRouter);
 
-//middlewares
+//Error middlewares
 app.all("/*splat", (req, res, next) => {
   next(new ExpressError(404, "Page Not Found!"));
 });
