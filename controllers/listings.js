@@ -5,7 +5,16 @@ const Listing = require("../models/listing");
 
 //index route
 module.exports.index = async (req, res) => {
-  const allListing = await Listing.find({});
+
+  let { category } = req.query;
+  let allListing;
+  
+  if(category){
+    allListing = await Listing.find({category : category});
+  } else{
+    allListing = await Listing.find({});
+  }
+
   res.render("listings/index.ejs", { allListing });
 };
 

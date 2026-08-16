@@ -69,9 +69,6 @@ main()
     console.log("Error connecting to MongoDB: ", err);
   });
 
-app.get("/", (req, res) => {
-  res.send("Working");
-});
 
 //middleware to set flash messages in response locals
 app.use((req, res, next) => {

@@ -38,6 +38,11 @@ const listingSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: "User",
   },
+  category: {
+    type: String,
+    enum: ["FarmHouse", "Pools", "Mountains"],
+    required: true,
+  },
 });
 
 //middleware for deleting reviews when a listing is deleted
