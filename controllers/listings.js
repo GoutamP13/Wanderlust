@@ -103,6 +103,13 @@ module.exports.updateListing = async (req, res, next) => {
 //delete route
 module.exports.destroyListing = async (req, res) => {
   let { id } = req.params;
+
+  let listing = await Listing.findById(id);
+
+  if (listing.image && listing.image.filename) {
+    await cloudinary.uploader.destroy(listing.image.filename);
+  }
+
   await Listing.findByIdAndDelete(id);
   req.flash("success", "Listing deleted!");
   res.redirect("/listings");
